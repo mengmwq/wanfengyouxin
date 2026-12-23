@@ -185,8 +185,27 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
 
+  /* Scripts & Novel Refs */
+  .scripts-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; margin-bottom: 22px; }
+  .ep-list { display: flex; flex-direction: column; gap: 8px; max-height: 680px; overflow-y: auto; }
+  .ep-item {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; cursor: pointer; transition: all 0.16s; text-align: left;
+  }
+  .ep-item:hover { border-color: rgba(255,255,255,0.28); }
+  .ep-item.active { border-color: var(--teal); background: rgba(88, 180, 191, 0.14); }
+  .ep-item .ei-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .ep-item .ei-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .ep-item .ei-src { font-size: 11px; color: var(--muted); }
+  .script-body {
+    background: #111921; border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; font-size: 13.5px; line-height: 1.85; white-space: pre-wrap;
+    color: #e4ebf0; min-height: 360px;
+  }
+  .novel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
   @media (max-width: 1050px) {
-    .graph-layout, .board-cols, .lab-grid, .wall-grid, .sup-grid { grid-template-columns: 1fr; }
+    .graph-layout, .board-cols, .lab-grid, .wall-grid, .sup-grid, .scripts-layout, .novel-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -200,6 +219,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-view="graph">🕸️ 关系图谱与配角</button>
     <button class="tab-btn" data-view="kanban">🎬 两季70集看板</button>
+    <button class="tab-btn" data-view="scripts">📖 整集剧情与原著借鉴</button>
     <button class="tab-btn" data-view="lab">✨ 活人感横向对照</button>
     <button class="tab-btn" data-view="tracker">🧷 白日高虐与伏笔</button>
     <button class="tab-btn" data-view="studio">🖼️ 全资产灯箱与词库</button>
@@ -260,6 +280,28 @@
     <div class="board-cols" id="kanbanCols"></div>
   </section>
 
+  <!-- View 2.5: Full Copyable Episodes & Novel References -->
+  <section class="view" id="view-scripts">
+    <div class="scripts-layout">
+      <div class="panel">
+        <div class="panel-title">
+          <span>高光单集完整剧情（10 集）</span>
+          <button class="btn" id="addEpBtn">+ 新增整集</button>
+        </div>
+        <div class="ep-list" id="epList"></div>
+      </div>
+      <div class="panel" id="epEditor"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>借鉴原著小说核心剧情库（《白日事故》《撒野》《予我心动》《你好撩人》《撩动心弦》《某某》）</span>
+        <button class="btn" id="addNovelBtn">+ 新增借鉴原著剧情</button>
+      </div>
+      <div class="novel-grid" id="novelGrid"></div>
+    </div>
+  </section>
+
   <!-- View 3: Living Character Lab -->
   <section class="view" id="view-lab">
     <div style="margin-bottom:14px">
@@ -313,7 +355,7 @@
 <div class="toast" id="toast">已保存</div>
 
 <script>
-const KEY_STUDIO = 'wanfeng_director_studio_v1';
+const KEY_STUDIO = 'wanfeng_director_studio_v2';
 
 const INIT_DATA = {
   nodes: {
@@ -447,12 +489,194 @@ const INIT_DATA = {
     { title: '《下午三点玄关空鞋位》主 CP 高级虐海报', text: '戛纳文艺片质感双女主高级虐心电影海报（9:16 竖版，晴朗下午三点斜射阳光、洁净清冷极简公寓玄关）。鞋柜底层只摆一双米白乐福鞋与擦得反光的空位，玄关柜整齐叠放蓝色出国文件夹与白色海外伴侣签证。左侧173cm沈清和体面克制却眼底泛红心死；右侧微暗处169cm窄V脸许知遥低垂鹿眼克制告别。上方浅灰墙面排布深炭黑手写行楷“晚风有信”，下方极细小字“阳光很好的下午，你替我算好了一切，唯独清走了自己的拖鞋”。' },
     { title: '《百叶窗后的蓝图与钥匙》副 CP 高级虐海报', text: '现代都市极简高级虐向双女主电影海报（9:16 竖版，下午两点通透日光透过百叶窗切出锐利光斑）。挑高极简建筑事务所，百叶窗拉下半扇，长桌蓝图正中整齐并排摆着黑色移动硬盘与银色备用钥匙。左侧179cm周南絮单穿垂坠黑衬衫撑桌脸色苍白；右侧门边明亮日光处168cm林见夏轻带玻璃门最后回头，眼眶微红清醒坚定。上方墙面排布深炭色手写连笔“晚风有信”，下方极细小字“连争吵我都替你拉上了百叶窗，可你从来没问过我愿不愿意一起扛”。' },
     { title: '《南屿一中》全员校服平行时空海报', text: '高级国产青春文艺电影概念海报（9:16 竖版，夏日蝉鸣与海风，35mm胶片）。南屿一中旧教学楼薄荷绿木窗走廊，四位主角严格锁脸换穿夏季学院风白衬衫藏青校服：173cm沈清和、169cm窄V脸许知遥、179cm松垮领带周南絮、168cm百褶裙持微单林见夏。上方天空排布白色手写行楷“晚风有信”，下方小字“原来我们穿过同一套校服，只是隔着三年又三年才重逢”。' }
+  ],
+  episodes: [
+    {
+      id: 'ep1', ep: 'S1 E03', title: '《换了》', duration: '6 分钟', cp: '主CP钝痛 × 副CP误认情敌',
+      source: '借鉴：《某某》重逢时的称呼 + 旧手机震动',
+      outfits: '沈清和(C1盘发黑大衣) / 许知遥(C1藏青工装) / 周南絮(C1白西装) / 林见夏(C1牛仔外套)',
+      body: `【0:00–1:40｜城投大会议室 · 日 · 内】
+陆明远放出网红化改造方案，要填平红树林滩涂、把无障碍电梯换成简易台阶。沈清和翻开深绿记录本语气温和却寸步不让：“滩涂填平七天，原生红树林恢复需要三十年，动红线海洋院不签字。”几乎同时许知遥推过无障碍数据图：“坡度超过1比12轮椅上不去、拐杖老人会摔，这不叫省预算，叫把老街坊赶出去。”179cm周南絮笑着起身，白板三笔勾出“高架木栈道避湿地 + 外墙环形缓坡景观廊”的草图化解僵局。沈清和与许知遥隔桌同时在图纸画下确认勾。
+
+【1:40–3:30｜城投会议室散会 · 日 · 内（核心名场面）】
+散会后林见夏登记项目联络表：“遥遥，填座机还是私人手机号？”许知遥正收银色游标卡尺，对面合本子的沈清和连头都没抬，语速平缓脱口报出十一位数字：“139-XXXX-7418。”零点一秒停顿都没有。全场死寂。许知遥拉拉链的手指攥白，两秒后抬起乌黑鹿眼平静道：“换了。”沈清和指尖一顿，眼底暗潮闪过，克制垂眸：“抱歉，记错了。”许知遥报完座机，微一颔首径直离场。
+
+【3:30–4:50｜城投大厦门口 · 日 · 外（副CP误认情敌）】
+林见夏追出来没赶上骑车走的许知遥，一转头撞见屋檐下周南絮极其自然地撑开大黑伞走近沈清和，顺手帮她理平衣领：“晚上买莲藕排骨去你家煲汤、给阿潮剪指甲，门禁密码没换吧？”沈清和浅笑：“老样子。”两人共伞离去。林见夏瞪大杏眼脑补“撬墙角”，立刻给老板发语音申请贴身跟拍周南絮！
+
+【4:50–6:00｜遥知极简微水泥工作室 · 夜 · 内（卡点尾钩）】
+深夜十一点，周南絮来送测绘U盘，靠门框挑眉：“真换号了？”许知遥低头量扶手弯管：“嗯，工作号方便。”周南絮笑了笑，当面免提拨通那串十一位旧号。“嘟——嘟——”两秒后，工作台最底层紧闭抽屉里传来沉闷规律的震动：“嗡……嗡……”一根白充电线稳稳插在排插上。许知遥指节发白，没开抽屉，只用膝盖把抽屉往里顶严实一毫米。周南絮叹气挂断离开：“死鸭子嘴硬的毛病三年一点没好。”门合上，许知遥独自站了十秒，拉开抽屉拿出旧手机按亮屏幕——置顶停在一年前冬至深夜 02:14：「许知遥，你真的换号了吗？那以后不打扰你了。」【卡点黑屏】`
+    },
+    {
+      id: 'ep2', ep: 'S1 E05', title: '《两天碰见三次》', duration: '6 分钟', cp: '副CP高甜拉扯',
+      source: '借鉴：《你好撩人》两天里第三次碰面 + 被划进保护范围',
+      outfits: '周南絮(C1白西装) / 林见夏(C2高丸子头雾紫蓝衬衫微单)',
+      body: `【0:00–1:30｜白沙巷早市豆浆摊 · 晨 · 外】
+继清吧误拍删片、会议室身份反转后，林见夏一大早背微单来早市蹲陈伯，顺手抢最后两袋现磨无糖豆浆。刚摸到袋子，另一只戴细银戒的修长手同时搭了上来。抬头一看，179cm白西装周南絮低眸似笑非笑：“小导演，两天里第三次碰面了。跟踪我？”林见夏耳根瞬间泛红、语速飙到1.5倍：“谁跟踪你！拍早市人文素材！而且这袋我先摸到的！”周南絮轻笑扫码全付了，塞一袋进她怀里：“顺路送你去候船厅？”林见夏为了“侦查情敌”硬着头皮上了复古墨绿SUV。
+
+【1:30–4:10｜旧候船厅外廊 · 晨 · 外（保护范围名场面）】
+踏勘现场，陆明远助理嫌林见夏扛机器挡视线，当众冷脸呵斥：“一个外包编导凑这么近干嘛？谁让你拍老商户抱怨的，机器收起来！”林见夏攥紧相机背带正要硬顶，一只修长手臂稳稳横过来，轻扣住她肩头往自己身后带了半步。179cm周南絮站在日光里气场全开，笑得礼貌却极具压迫感：“王助理，纪录片视角写进青禾配合协议里的。老街坊用不顺手的地方不拍出来，我改造图纸靠猜吗？林导演今天拍哪里，我批的。”助理讨了个没趣灰溜溜退开。
+
+【4:10–6:00｜候船厅老邮筒旁 · 日 · 外（卡点尾钩）】
+人群散开，林见夏心跳如雷：“周老师，刚才……谢谢你护着我。”周南絮收回手插白西装兜，语气漫不经心：“别自作多情，我是总建筑师，保住真实素材是公事责任。”林见夏瞥见不远处沈清和递饼干给许知遥，警铃再响，试探问：“你对沈老师平时也这么照顾吗？”周南絮看穿她满脸八卦，故意俯身凑近低笑：“怎么，小导演是在打听我单不单身？”林见夏耳根爆红连退两步差点绊到门槛。【卡点黑屏】`
+    },
+    {
+      id: 'ep3', ep: 'S1 E07', title: '《候船厅的灯》', duration: '6 分钟', cp: '主CP十年原点 · 温柔救赎',
+      source: '借鉴：《白日事故》记住了一个笑容',
+      outfits: '许知遥(28岁C1 / 18岁南屿一中校服) / 沈清和(34岁C2披发 / 24岁棉麻衬衫)',
+      body: `【0:00–1:30｜白沙巷旧候船厅外廊 · 午后 · 外】
+许知遥蹲在石阶旁用卷尺测老台阶高度。陈伯路过随口感慨：“十年前小遥你高三天天翘课来等末班船，像只炸毛小刺猬，也就遇上那个戴眼镜的温柔姑娘你才肯好好念书。”不远处沈清和脚步极轻停在两步外。许知遥握卷尺的手指微顿，日光晃眼切回十年前。
+
+【1:30–4:45｜回忆 · 10年前候船厅 · 傍晚 · 外】
+18岁许知遥穿洗发白校服外套打完便利店零工路过码头，撞见24岁低谷回乡的沈清和推着掉链的旧自行车手足无措。许知遥一言不发蹲下熟练装好链条调紧后轮，满手黑机油。起身要走，沈清和递来干净白毛巾和温豆奶，在候船厅暖黄老灯下眼尾弯起温柔弧度笑了一下——那一秒，18岁少女心里落下一句笃定判断：这世上原来有人笑起来这么好看。
+几天后，沈清和在长椅找到闷头拆旧收音机的许知遥，没有说教，只递过一本工业设计杂志：“以后想做什么？”许知遥：“不知道。”沈清和看着她灵巧的手轻声问：“那有没有什么东西，你觉得特别难用，想把它改掉？”许知遥怔住，脑海闪过外婆打滑的澡盆和摇晃的渡轮跳板，良久认真点头：“有。”
+
+【4:45–6:00｜现在时 · 候船厅外廊 · 午后 · 外（卡点尾钩）】
+汽笛把许知遥拉回现实。34岁沈清和拿着林见夏在旧墙角翻拍的照片——十年前18岁许知遥偷偷画的单手拉环草图。沈清和声音柔得发颤：“那时候你连明海大学都还没考上，就已经把单手扶手画出来了。现在呢？你还有想改掉的东西吗？”【卡点黑屏】`
+    },
+    {
+      id: 'ep4', ep: 'S1 E10', title: '《学妹》', duration: '6 分钟', cp: '主CP青春追光 × 副线透视',
+      source: '借鉴：《白日事故》从邻居到学妹 + 《撒野》录取通知之后',
+      outfits: '许知遥(19岁新生白T) / 沈清和(25岁素衬衫) / 许外婆 / 22岁周南絮',
+      body: `【0:00–2:20｜回忆 · 9年前白沙巷外婆家 · 盛夏 · 内】
+蝉鸣沸腾，明海大学工业设计系录取通知书躺在旧木桌上。外婆摸了又摸，进厨房煮了两大碗加满鱿鱼的沙茶面。许知遥看着外婆略佝偻的背影第一次犹豫——拼命复读一年一心离开南屿去见沈清和，真要走了外婆怎么办？外婆一眼看穿，轻拍她的手：“傻丫头，外婆硬朗着呢。往前走，别老回头看这间老屋，去见你想见的人。”许知遥大口扒面，眼泪无声掉进热汤里。
+
+【2:20–4:50｜回忆 · 明海大学林荫道 · 初秋 · 外】
+开学季梧桐斑驳。25岁沈清和帮刚下绿皮火车的19岁许知遥拎行李箱，迎面撞上同院同学和22岁狼尾建筑系好友周南絮。同学问：“清和，这谁啊？亲戚？”沈清和笑着开口：“我家老街对门的——”一直沉默的许知遥停步，低头紧了紧帆布书包肩带，抬眸声音清亮接了一句：“学妹。”沈清和转头。许知遥耳尖微红目光很稳：“工业设计系大一新生。一个学校的。”周南絮挑眉调侃：“哟，小邻居追成直系学妹了啊？”
+
+【4:50–6:00｜现在时 · 离岛考察渡轮甲板 · 清晨 · 外（卡点尾钩）】
+清晨海风，四人乘船赴离岛红树林生态站。沈清和微晕船强装淡定，许知遥默默换到上风口挡风，把拧松瓶盖的温水和薄荷糖放进她微凉掌心。十米外林见夏透过微单取景框，清晰抓拍到沈清和望向许知遥那道几乎溢出来的深情目光——林见夏猛地放下相机喃喃：“等一下……沈老师也爱惨了许知遥？！”【卡点黑屏】`
+    },
+    {
+      id: 'ep5', ep: 'S1 E13', title: '《五楼》', duration: '6 分钟', cp: '主CP灵魂转折 · 照顾逆转',
+      source: '借鉴：《白日事故》背你去医院（双时空镜像）',
+      outfits: '许知遥(28岁C1 / 21岁大学生) / 沈清和(34岁涉水服 / 27岁发烧居家)',
+      body: `【0:00–1:40｜现在时 · 离岛红树林滩涂 · 清晨 · 外】
+退潮青石阶青苔湿滑。穿沾泥涉水服的沈清和起身拉助理时自己狠狠崴脚，疼得脸色发白却咬牙笑说“没事能走”。许知遥二话不说走过来在她面前稳稳蹲下：“上来。”画面无缝切回七年前。
+
+【1:40–4:50｜回忆 · 7年前无电梯老楼五楼 · 深秋夜 · 内】
+27岁沈清和高烧39度，仍扶着冰凉楼梯栏杆发语音安抚母亲：“妈我没事，实验室不忙。”挂断后体力不支滑坐台阶浑身发抖。脚步声急促跑上楼，坐了一个半小时公交赶来的21岁许知遥喘都没喘匀，直接蹲在她面前。
+沈清和哑声：“起来吧，歇两分钟我能自己走。”
+许知遥：“嗯。”却纹丝不动，把肩膀往她跟前又挪近半寸。
+沈清和撑墙站起又跌坐回去，垂眸看她空荡荡的背：“你书包呢？”
+许知遥：“寄楼下门卫了。”
+沈清和极轻笑了一声：“这么有把握我会让你背啊？”
+许知遥耳廓后缘泛红，声音却极稳：“没。怕你说重，不好意思上来。”
+沈清和二十七年来第一次卸下懂事盔甲，慢慢趴到她背上。那个曾经需要她拉一把的女孩，稳稳背起大自己六岁的她走下五楼。
+
+【4:50–6:00｜现在时 · 离岛码头 · 清晨 · 外（卡点尾钩）】
+切回现在时晨光。34岁沈清和慢慢把手搭上28岁许知遥的肩伏在她背上。许知遥稳稳起身踏过石阶。沈清和低头看着她发红的耳后，极轻问了一句：“许知遥，这次你把什么寄门卫了？”许知遥脚步顿了一秒，嘴硬低声：“……卡尺放车上了。”【卡点黑屏】`
+    },
+    {
+      id: 'ep6', ep: 'S1 E16', title: '《唯一例外》', duration: '6 分钟', cp: '副CP心动暴击 + 终局匿名帖埋雷',
+      source: '借鉴：《予我心动》情敌送来的药 + 匿名求助越问越乱',
+      outfits: '林见夏(居家便装) / 周南絮(墨绿皮衣 / 黑衬衫) / 许知遥(C2居家毛衣)',
+      body: `【0:00–2:15｜林见夏出租屋 · 夜 · 内】
+林见夏发高烧迷糊开门，门外竟是179cm绕半座城赶来的周南絮，手里提着保温桶和退烧药。周南絮自然用手背贴贴她额头：“38度多还喝冰美式，林导演不要命了？”转身盛出不放一丝香菜的瘦肉粥，顺手替她跟工作室请好次日假。林见夏捧着热粥愣住——说好的难相处情敌呢？
+
+【2:15–3:50｜林见夏出租屋 · 次日晨 · 内】
+次日退烧，林见夏盯着按早中晚分好格的药盒心跳失控，微信试探许知遥：
+林见夏：「她对谁都这么好吗？生病还绕半座城送药煲粥？」
+许知遥隔五秒诚实回复：「不知道。我生病，她叫我自己点外卖。」
+林见夏脸上瞬间烧红，抱着抱枕在床滚三圈！十分钟后顶着鸡窝头在南屿本地匿名论坛发帖：《一个女生每天送我回家，生病还给我煲粥送药，她是不是喜欢我？》
+
+【3:50–6:00｜青禾建筑事务所 · 深夜两点 · 内（终局神伏笔）】
+双视角切换。同夜凌晨两点，青禾事务所空无一人，电脑屏幕冷光照着账单“余额 41,200 元”。周南絮干吞胃药失眠刷同城社区，指尖猛地停在那条匿名帖上。看着熟悉的“送药、煲粥、顺路接送”，她心里猜到了七八分——想到自己31岁、前任旧伤与发不出工资的事务所，指尖悬停整整一分钟，还是亲手敲下那条后来成最高赞的劝退回复：「别想太多了，有些人就是对朋友很好。」按灭屏幕轻叹一声。【卡点黑屏】`
+    },
+    {
+      id: 'ep7', ep: 'S1 E24', title: '《项目需要》', duration: '6 分钟', cp: '副CP极致暧昧拉扯',
+      source: '借鉴：《入迷》镜头偏心 + 《你好撩人》拿玩笑探口风',
+      outfits: '林见夏(C2高丸子头雾紫蓝衬衫) / 周南絮(C1 179白西装黑衬衫)',
+      body: `【0:00–1:30｜独立剪辑室 · 夜 · 内】
+深夜十一点，同事扫了一眼双屏剪辑台憋不住笑：“林见夏，我们拍的是白沙巷改造还是周南絮个人时尚传记啊？三小时粗剪八成全是她！”林见夏耳红把同事推出去：“这叫人物核心视角！她比较上镜不行啊！”
+
+【1:30–4:45｜独立剪辑室 · 夜 · 内（核心名场面）】
+门没关严。林见夏正对着大屏里周南絮海风吹起狼尾、低头看蓝图的慢动作特写发呆调色，手里狂转左手腕黑色魔术贴。一道带笑磁性女声突然在头顶极近处响起：“我有这么好看？”
+林见夏魂都吓飞了，差点一巴掌拍合电脑，耳根锁骨瞬间红透，1.5倍速疯狂甩术语：“周老师！这是人物素材！纪录片需要多角度抓拍建筑师微表情——纯属项目需要！你千万别多想！”
+179cm提宵夜的周南絮慢条斯理撑在剪辑台沿，弯腰把距离压到呼吸可闻：“嗯。”
+林见夏结巴：“真的只是光影特别好……”
+周南絮：“嗯。”
+林见夏快哭了：“你真别多想！”
+周南絮唇角勾起极坏的弧度压低嗓音：“我还没开始想呢。林导演，你急什么？”
+
+【4:45–6:00｜剪辑室 · 夜 · 内（卡点尾钩）】
+周南絮替她按下保存键，指尖有意无意擦过她发烫手背。周南絮去倒水时，林见夏手机亮起行业前辈微信：「城投新请的招商顾问程安宁明天进组，那可是周南絮当年谈了三年最上心的前任！」林见夏脸上红晕瞬间褪去一半。【卡点黑屏】`
+    },
+    {
+      id: 'ep8', ep: 'S1 E32', title: '《乐福鞋》', duration: '6 分钟', cp: '副CP季终高甜定情',
+      source: '借鉴：《予我心动》一个吻推翻所有解释 + 《撩动心弦》破戒的例外',
+      outfits: '周南絮(C1 179白西装黑衬衫) / 林见夏(C2高丸子头雾紫蓝衬衫 + 无鞋带黑色乐福鞋)',
+      body: `【0:00–1:50｜城投露台 · 傍晚 · 外】
+程安宁体面提出帮青禾疏通百万尾款并暗示旧情。周南絮干脆拒绝：“尾款我自己能要回来。另外——我现在心里有人了，而且她比你难哄多了。”露台转角，吃醋来找人的林见夏刚好听见最后一句，心跳如雷。
+
+【1:50–5:10｜老街小区楼下 · 夜 · 外（核心名场面）】
+墨绿SUV停在暖黄街灯下。林见夏磨磨蹭蹭踢石子，借玩笑试探：“周老师，以后谈恋爱了还会天天送我回家吗？”
+179cm周南絮靠车门插兜看她：“看情况。”
+林见夏：“什么情况？”
+周南絮：“看我女朋友同不同意。”
+林见夏肩膀一垮低头：“哦。”
+周南絮心软得一塌糊涂，静了三秒嗓音低柔：“那你同意吗？”
+林见夏猛地抬头撞进她滚烫眼底彻底失语。周南絮也被自己的直白烫红耳根，右手下意识摸左耳银圈仓促找补：“咳……你鞋带开了。”
+林见夏低头看自己脚上根本没有鞋带的黑色乐福鞋，噗嗤笑出声，仰头直视她：“周南絮，我穿的乐福鞋。而且我明早七点四十出门——你要是现在走，我就得等到明早七点四十，才知道你刚才本来想干什么。”
+周南絮喉结微动：“能亲你一下吗？”
+话音未落，168cm林见夏先迈一小步踮脚吻上她嘴角。179cm周总工当场大脑宕机僵直两秒，随即彻底破戒，稳稳扣住她后颈温柔加深了这个吻。
+
+【5:10–6:00｜楼下路灯 · 夜 · 外（余韵糖与钩子）】
+吻毕，林见夏狡黠追问：“上星期二你说三十六张老图画不完让我陪你熬夜，我去之前画完几张了？”周南絮耳红沉默两秒：“……三十五。”林见夏笑弯眼牵住她手。镜头切转——另一边，沈清和与许知遥迎来第一季最痛的真相。【卡点黑屏】`
+    },
+    {
+      id: 'ep9', ep: 'S1 E34–E35', title: '《下午三点的玄关》&《第三十七条》', duration: '7 分钟', cp: '第一季季终核爆 · 白日极静高级虐',
+      source: '原创巅峰白日极静虐（呼应《白日事故》深层自卑隐忍极限）',
+      outfits: '沈清和(C2披发黑大衣雾蓝衬衫) / 许知遥(C2米白毛衣灯芯绒 / C1工作室)',
+      body: `【0:00–3:15｜回忆 · 三年前公寓玄关 · 晴朗下午三点 · 内】
+晴朗下午三点，金色阳光大片铺满干净得像样板间的客厅地板。31岁沈清和答辩一结束改签最早航班飞回，手里提着给许知遥带的点心，包里装着偷偷办好的海外伴侣签证与工业设计学院访问简章。
+茶几上按颜色分好类的出国指南、体检表整整齐齐。低头换鞋——玄关鞋柜底层原本并排摆着的两双拖鞋，只剩自己一双，空出的地板被擦得反光。
+沈清和慢慢把点心放上玄关柜，声音轻得几乎没颤音：“机票、房租、体检表你全算好了。……那你的拖鞋呢？”刚独自抱完外婆骨灰盒穿过烈日菜场的25岁许知遥垂眼：“拿走了。”
+沈清和抽出那叠海外伴侣签证，平整安静地摆在出国文件夹旁，站在刺眼阳光里眼底彻底心死：“外婆走了你没告诉我。我现在回来想带你一起走——许知遥，你每一次这么懂事地把自己清干净，都像在告诉我，我从来没被你放进过你的人生里。”
+许知遥在暖融融的阳光里浑身发冷，死死咬唇憋住眼泪，极礼貌体面地说了一句：“祝你顺利，沈清和。”
+
+【3:15–6:45｜现在时 · 遥知极简微水泥工作室 · 晴朗午后 · 内（季终核爆）】
+切回三年后。晴朗午后，极简工作室雪白通透。沈清和借充电线顺着桌下排插拉开最底层抽屉——那台擦得锃亮的旧黑手机刚好弹出推送亮屏！三年前海外第一年沈清和发给旧号的 37 条消息（从“落地了”“这次住一楼不用爬五楼了”到冬至最后一条“许知遥，你真的换号了吗？那以后不打扰你了。”）——全部赫然显示：已读。
+沈清和在雪白日光里安静盯着屏幕十秒，指尖没抖，极轻问了一句：“那年冬天发高烧，我真的以为你换号了。”一滴清泪悄无声息滑进雾蓝衬衫领口。许知遥眼眶瞬间红透，哑声吐出藏了三年的实话：“……我怕我一回，你就不走了。”
+此时林见夏猛地推门举着微单脸色惨白：“遥遥、沈老师不好了！陆明远刚给老商户下了强行清退书，工程队要连夜动红树林缓冲带了！”【第一季 完｜第二季《归岸有信》敬请期待】`
+    },
+    {
+      id: 'ep10', ep: 'S2 E35', title: '《回来以后》', duration: '7 分钟', cp: '两季大结局 · 终局双 HE 闭环',
+      source: '终局倒推终极回收（主CP十年邀同住 + 副CP匿名帖神反转）',
+      outfits: '沈清和(C2披发黑大衣) / 许知遥(C1藏青工装) / 周南絮(C1 179白西装) / 林见夏(C1牛仔外套)',
+      body: `【0:00–3:10｜南屿机场出发厅 · 晴朗清晨 · 内】
+春日晴空万里，全景玻璃幕墙洒进清透晨光。海岸自然教育中心落成开馆，沈清和即将赴海外参与半年红树林科研合作。走了几步，她回头含笑看站在晨光里的许知遥：“还有事？”
+许知遥目光清澈笃定：“有。”
+沈清和：“什么？”
+许知遥掏出挂着迷你旧渡轮钥匙扣的备用钥匙稳稳递过去：“回来以后，住我那儿吧。”
+沈清和挑眉带点熟悉坏心眼：“我东西很多。”“放得下。”“还有阿潮和豆包两只猫。”“知道，猫爬架昨晚装好了。”“可能还会经常出差、凌晨四点赶潮。”“嗯。”“那你图什么？”
+许知遥直直看进她眼里，交出十年来全部真心：“想每天见你。”
+沈清和低下头眼眶微湿笑得格外温柔，折返一步把额头轻抵她肩上接过钥匙：“好。等我回来。”
+
+【3:10–5:20｜机场停车场 · 晴朗清晨 · 内】
+复古墨绿SUV内，周南絮替林见夏系安全带，瞥见她捧手机傻笑：“看什么呢？”林见夏藏手机：“以前发的帖子。”周南絮凑过去——屏幕上是一年前匿名帖《一个女生每天送我回家还做饭，她是不是喜欢我？》高赞回复赫然写着：「别想太多了，有些人就是对朋友很好。」
+周南絮盯着熟悉的小号ID，车厢静止三秒。林见夏转头：“怎么了？”周南絮清嗓子耳根爆红、右手摸左耳银圈：“……这条，是我回的。”
+林见夏瞳孔地震眯眼：“周、南、絮。”
+周南絮秒怂偷亲一口火速点火倒车：“别生气啊林导演！事实证明那个网友眼光极差，你千万别听她瞎说！”
+
+【5:20–6:45｜半年后初秋傍晚 · 遥知二楼玄关 · 全剧终】
+晚风吹过白沙巷与重新每日收信的老绿邮筒。许知遥家玄关，两双拖鞋并排摆着，鞋柜放着一叠盖满海外邮戳的明信片。阿潮摇尾跑向门口。门锁转动，沈清和推门进来，许知遥回头露出最松弛温柔的笑。【《晚风有信》全剧终】`
+    }
+  ],
+  novelRefs: [
+    { book: '《白日事故》· 高台树色', mapTo: '主 CP 十年成长与逆转（S1 E07 / E10 / E13）', scenes: '1. 记住了一个笑容：很小就有笃定判断，见过那么多人他笑起来最好看；\n2. 从邻居到学弟：考进同一所大学，去掉住在隔壁的前缀也能喊一声师兄；\n3. 背你去医院：勤工俭学背书包的年下，有力气稳稳背起大六岁的他，位置悄悄互换。' },
+    { book: '《撒野》· 巫哲', mapTo: '许知遥 19 岁离乡抉择（S1 E10）', scenes: '1. 录取通知之后：一路埋头刷题时离开是最清楚的目标，真到要走时，心里却牵挂着走不开的家人，开始认真考虑同一个未来。' },
+    { book: '《予我心动》· 清汤涮香菜', mapTo: '副 CP 误认情敌、送药、匿名帖与初吻（S1 E16 / E32 / S2 E35）', scenes: '1. 情敌送来的药：以为再见会有火药味，偏偏一生病对方就来送药；\n2. 匿名求助越问越乱：把烦恼发论坛，网友劝别把直女亲近当真，旁人却没见过她看自己时的样子；\n3. 一个吻推翻所有解释：原本都能归到朋友体贴，直到一个吻让过往每件小事都值得重想。' },
+    { book: '《你好撩人》· 清汤涮香菜', mapTo: '副 CP 职场碰面、护短与玩笑试探（S1 E05 / E24）', scenes: '1. 两天里第三次碰面：头一次可以转身就走，等成了上司/主创以后每个工作日都得见面；\n2. 被划进她的保护范围：最让人发怵的人出面护着，嘴上却说成公事责任；\n3. 拿玩笑探口风：问得越随意越留退路，对方轻巧答回来更让人猜不透真假。' },
+    { book: '《撩动心弦》· 清汤涮香菜', mapTo: '周南絮打破两条铁律的例外（S1 E32）', scenes: '1. 白大褂也藏不住脸红：重逢想装素不相识，耳根与脸颊红晕却藏不住；\n2. 校门外的例外：早定下绝不找比自己小恋人的规矩，投入接吻时却早已把规矩抛诸脑后。' },
+    { book: '《某某》· 木苏里', mapTo: '主 CP 三年后重逢称呼与克制（S1 E02–E03）', scenes: '1. 重逢时的称呼：多年后再见各自有了工作，旁人面前用成年人的客气撑场面，一想到从前怎么喊对方，连打招呼都变得郑重。' }
   ]
 };
 
 let db = loadDB();
 let selected = { kind: 'node', id: 'xu' };
 let activeSeason = 's1';
+let activeEpId = 'ep1';
 let imgToggle = { shen: 0, xu: 0, zhou: 0, lin: 0 };
 
 function loadDB() {
@@ -796,6 +1020,10 @@ document.getElementById('exportMd').onclick = () => {
   db.kanban.s2.forEach(c => { md += `\n#### ${c.ep} ${c.title}\n`; c.cards.forEach(x => { md += `- [${x.tag}] ${x.text}\n`; }); });
   md += `\n## 五、6 大伏笔闭环\n`;
   db.props.forEach(p => { md += `- **${p.name}**：埋设(${p.setup}) → 引爆(${p.climax}) → 回收(${p.payoff})\n`; });
+  md += `\n## 六、高光单集完整剧情（可直接复制）\n`;
+  (db.episodes || []).forEach(ep => { md += `\n### ${ep.ep} ${ep.title}（${ep.duration}｜${ep.source}）\n造型：${ep.outfits}\n\n${ep.body}\n`; });
+  md += `\n## 七、借鉴原著小说库\n`;
+  (db.novelRefs || []).forEach(n => { md += `\n### ${n.book} → ${n.mapTo}\n${n.scenes}\n`; });
   dl('晚风有信_导演总控台导出.md', md, 'text/markdown;charset=utf-8');
   toast('已导出最新 Markdown！');
 };
@@ -819,8 +1047,116 @@ document.getElementById('resetBtn').onclick = () => {
   }
 };
 
+function renderScripts() {
+  const list = document.getElementById('epList');
+  list.innerHTML = '';
+  if (!db.episodes || !db.episodes.length) db.episodes = structuredClone(INIT_DATA.episodes);
+  if (!db.novelRefs) db.novelRefs = structuredClone(INIT_DATA.novelRefs);
+  const cur = db.episodes.find(e => e.id === activeEpId) || db.episodes[0];
+  activeEpId = cur.id;
+
+  db.episodes.forEach(ep => {
+    const d = document.createElement('div');
+    d.className = `ep-item ${ep.id === cur.id ? 'active' : ''}`;
+    d.innerHTML = `
+      <div class="ei-top"><span class="chip">${ep.ep}</span><span style="font-size:11px;color:var(--muted)">${ep.duration}</span></div>
+      <div class="ei-title">${ep.title}</div>
+      <div class="ei-src">${ep.source}</div>
+    `;
+    d.onclick = () => { activeEpId = ep.id; renderScripts(); };
+    list.appendChild(d);
+  });
+
+  const ed = document.getElementById('epEditor');
+  ed.innerHTML = `
+    <div class="panel-title">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="chip" id="sc-ep"></span>
+        <span id="sc-title" style="font-size:18px;font-weight:700"></span>
+        <span class="chip amber" id="sc-dur"></span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-teal" id="copyFullEp">📋 一键复制这一整集剧情</button>
+        <button class="btn" id="delCurEp">删除本集</button>
+      </div>
+    </div>
+    <div class="field-box">
+      <div class="field-lbl">借鉴情绪基因 / 情绪定位</div>
+      <div class="field-val" id="sc-src" style="color:var(--teal)"></div>
+      <div class="field-val" id="sc-cp" style="color:var(--muted);font-size:12px"></div>
+    </div>
+    <div class="field-box">
+      <div class="field-lbl">本集出场角色与 C1/C2 造型</div>
+      <div class="field-val" id="sc-out"></div>
+    </div>
+    <div class="field-lbl" style="margin:8px 0 6px">完整单集剧情正文（点击任意位置可直接修改，复制按钮将复制整集）</div>
+    <div class="script-body" id="sc-body"></div>
+  `;
+
+  [['sc-ep','ep'],['sc-title','title'],['sc-dur','duration'],['sc-src','source'],['sc-cp','cp'],['sc-out','outfits'],['sc-body','body']].forEach(([id, k]) => {
+    const el = document.getElementById(id);
+    el.textContent = cur[k];
+    editable(el, v => { cur[k] = v; if (k === 'title' || k === 'ep' || k === 'source') renderScripts(); });
+  });
+
+  document.getElementById('copyFullEp').onclick = () => {
+    const fullText = `【《晚风有信》${cur.ep} ${cur.title}｜${cur.duration}】\n定位：${cur.cp}\n借鉴基因：${cur.source}\n造型：${cur.outfits}\n\n${cur.body}`;
+    navigator.clipboard.writeText(fullText).then(() => toast(`已复制整集：${cur.ep} ${cur.title}！`));
+  };
+  document.getElementById('delCurEp').onclick = () => {
+    if (db.episodes.length <= 1) return toast('至少保留一集');
+    const idx = db.episodes.findIndex(e => e.id === cur.id);
+    db.episodes.splice(idx, 1);
+    activeEpId = db.episodes[0].id;
+    saveDB(); renderScripts();
+  };
+
+  const ng = document.getElementById('novelGrid');
+  ng.innerHTML = '';
+  db.novelRefs.forEach((nr, idx) => {
+    const c = document.createElement('div');
+    c.className = 'field-box';
+    c.style.marginBottom = '0';
+    c.style.padding = '14px';
+    c.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <strong class="nb" style="font-size:14px;color:var(--amber)"></strong>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="chip nm"></span>
+          <span style="cursor:pointer;color:var(--muted)" title="删除">×</span>
+        </div>
+      </div>
+      <div class="ns" style="font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.7"></div>
+    `;
+    c.querySelector('.nb').textContent = nr.book;
+    c.querySelector('.nm').textContent = nr.mapTo;
+    c.querySelector('.ns').textContent = nr.scenes;
+    editable(c.querySelector('.nb'), v => nr.book = v);
+    editable(c.querySelector('.nm'), v => nr.mapTo = v);
+    editable(c.querySelector('.ns'), v => nr.scenes = v);
+    c.querySelector('span[title="删除"]').onclick = () => { db.novelRefs.splice(idx, 1); saveDB(); renderScripts(); };
+    ng.appendChild(c);
+  });
+}
+
+document.getElementById('addEpBtn').onclick = () => {
+  const nid = 'ep_' + Date.now();
+  db.episodes.push({
+    id: nid, ep: '新集号', title: '《新单集标题》', duration: '6 分钟', cp: '主/副CP定位',
+    source: '借鉴原著或原创高光', outfits: '角色与造型备注',
+    body: '【0:00–2:00｜场景一】\n点击此处编写或粘贴完整单集剧情...\n\n【2:00–5:00｜核心冲突】\n...\n\n【5:00–6:00｜集尾卡点钩子】\n...'
+  });
+  activeEpId = nid;
+  saveDB(); renderScripts();
+};
+
+document.getElementById('addNovelBtn').onclick = () => {
+  db.novelRefs.push({ book: '《新借鉴原著小说》', mapTo: '对应《晚风有信》集数', scenes: '点击粘贴或编辑原著核心名场面与借鉴桥段...' });
+  saveDB(); renderScripts();
+};
+
 function renderAll() {
-  renderGraph(); renderKanban(); renderLab(); renderTracker(); renderStudio();
+  renderGraph(); renderKanban(); renderScripts(); renderLab(); renderTracker(); renderStudio();
 }
 renderAll();
 </script>
