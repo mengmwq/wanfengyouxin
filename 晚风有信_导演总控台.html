@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>《晚风有信》B版 · 导演交互关系图谱与双季监控台</title>
+<title>《晚风有信》导演交互总控台</title>
 <style>
   :root {
     --bg: #0f151b;
@@ -25,13 +25,12 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     line-height: 1.6;
   }
-  /* Header Bar */
   .header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(15, 21, 27, 0.9); backdrop-filter: blur(12px);
+    background: rgba(15, 21, 27, 0.92); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 14px 28px; display: flex; flex-wrap: wrap;
-    align-items: center; justify-content: space-between; gap: 14px;
+    padding: 13px 26px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
   }
   .logo-wrap { display: flex; align-items: center; gap: 12px; }
   .logo-pill {
@@ -51,77 +50,36 @@
     background: var(--teal-dim); color: var(--teal);
     border-color: rgba(88, 180, 191, 0.35);
   }
-  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .hdr-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
   .btn {
     border: 1px solid var(--border); background: var(--panel-2); color: var(--ink);
-    padding: 7px 12px; border-radius: 9px; font-size: 12.5px; cursor: pointer;
+    padding: 7px 11px; border-radius: 9px; font-size: 12.5px; cursor: pointer;
     transition: all 0.15s;
   }
   .btn:hover { border-color: rgba(255,255,255,0.25); background: #233240; }
   .btn-teal { background: var(--teal); color: #0c141a; border-color: var(--teal); font-weight: 700; }
   .btn-teal:hover { background: #6cc5d0; }
 
-  .container { max-width: 1340px; margin: 0 auto; padding: 24px 28px 60px; }
+  .container { max-width: 1360px; margin: 0 auto; padding: 24px 28px 64px; }
   .view { display: none; animation: up 0.22s ease; }
   .view.active { display: block; }
   @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Editable cue */
   [contenteditable="true"] { outline: none; border-radius: 5px; transition: background 0.15s; }
   [contenteditable="true"]:hover { background: rgba(88, 180, 191, 0.08); }
   [contenteditable="true"]:focus {
-    background: rgba(88, 180, 191, 0.14);
+    background: rgba(88, 180, 191, 0.15);
     box-shadow: 0 0 0 1.5px var(--teal);
     padding: 2px 6px;
   }
 
-  /* Interactive Relationship Graph */
-  .graph-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
   .panel {
     background: var(--panel); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 20px;
   }
   .panel-title {
     font-size: 15px; font-weight: 700; margin: 0 0 14px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .graph-stage {
-    position: relative; width: 100%; height: 470px;
-    background: radial-gradient(circle at 50% 45%, #1d2d3b 0%, #121a22 100%);
-    border-radius: 12px; border: 1px solid var(--border); overflow: hidden;
-  }
-  .graph-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .edge-line {
-    stroke: rgba(255,255,255,0.22); stroke-width: 2.2; cursor: pointer; transition: all 0.2s;
-  }
-  .edge-line:hover, .edge-line.active { stroke: var(--amber); stroke-width: 3.6; }
-  .edge-line.cp-main { stroke: var(--teal); stroke-width: 3; }
-  .edge-line.cp-sub { stroke: var(--amber); stroke-width: 3; }
-  .edge-label {
-    fill: var(--muted); font-size: 11px; cursor: pointer; text-anchor: middle;
-    user-select: none;
-  }
-  .edge-label.active { fill: #fff; font-weight: 700; }
-
-  .char-node {
-    position: absolute; transform: translate(-50%, -50%);
-    width: 122px; text-align: center; cursor: pointer;
-    background: rgba(22, 31, 40, 0.92); border: 2px solid var(--border);
-    border-radius: 14px; padding: 8px; transition: all 0.2s;
-  }
-  .char-node:hover { transform: translate(-50%, -52%) scale(1.03); border-color: rgba(255,255,255,0.35); }
-  .char-node.active { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(88,180,191,0.22); }
-  .char-node.sub.active { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(227,162,100,0.22); }
-  .char-node img {
-    width: 66px; height: 66px; border-radius: 50%; object-fit: cover; object-position: top;
-    border: 2px solid rgba(255,255,255,0.25); display: block; margin: 0 auto 6px;
-  }
-  .char-node .n-name { font-size: 14px; font-weight: 700; }
-  .char-node .n-sub { font-size: 11px; color: var(--muted); }
-
-  .inspector-img {
-    width: 100%; max-height: 240px; object-fit: contain; background: #fff;
-    border-radius: 10px; margin-bottom: 12px; cursor: zoom-in;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .chip {
     display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 99px;
@@ -136,7 +94,43 @@
   .field-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
   .field-val { font-size: 13px; }
 
-  /* Season Kanban + Emotion Curve */
+  /* Graph View */
+  .graph-layout { display: grid; grid-template-columns: 1.22fr 1fr; gap: 20px; align-items: start; margin-bottom: 20px; }
+  .graph-stage {
+    position: relative; width: 100%; height: 470px;
+    background: radial-gradient(circle at 50% 45%, #1d2d3b 0%, #121a22 100%);
+    border-radius: 12px; border: 1px solid var(--border); overflow: hidden;
+  }
+  .graph-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .edge-line { stroke: rgba(255,255,255,0.22); stroke-width: 2.2; cursor: pointer; transition: all 0.2s; }
+  .edge-line:hover, .edge-line.active { stroke: var(--amber); stroke-width: 3.6; }
+  .edge-line.cp-main { stroke: var(--teal); stroke-width: 3; }
+  .edge-line.cp-sub { stroke: var(--amber); stroke-width: 3; }
+  .edge-label { fill: var(--muted); font-size: 11px; cursor: pointer; text-anchor: middle; user-select: none; }
+  .edge-label.active { fill: #fff; font-weight: 700; }
+
+  .char-node {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 124px; text-align: center; cursor: pointer;
+    background: rgba(22, 31, 40, 0.94); border: 2px solid var(--border);
+    border-radius: 14px; padding: 8px; transition: all 0.2s;
+  }
+  .char-node:hover { transform: translate(-50%, -52%) scale(1.03); border-color: rgba(255,255,255,0.35); }
+  .char-node.active { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(88,180,191,0.22); }
+  .char-node.sub.active { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(227,162,100,0.22); }
+  .char-node img {
+    width: 66px; height: 66px; border-radius: 50%; object-fit: cover; object-position: top;
+    border: 2px solid rgba(255,255,255,0.25); display: block; margin: 0 auto 6px;
+  }
+  .char-node .n-name { font-size: 14px; font-weight: 700; }
+  .char-node .n-sub { font-size: 11px; color: var(--muted); }
+  .inspector-img {
+    width: 100%; max-height: 245px; object-fit: contain; background: #fff;
+    border-radius: 10px; margin-bottom: 12px; cursor: zoom-in;
+  }
+  .sup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  /* Kanban + Curve */
   .season-switch { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
   .curve-box {
     background: var(--panel); border: 1px solid var(--border);
@@ -159,33 +153,22 @@
   .beat-card.angst { border-left-color: var(--rose); }
   .beat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
 
-  /* 4-Column Living Character Lab */
+  /* Lab */
   .lab-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .lab-col {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px;
-  }
+  .lab-col { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
   .lab-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
   .lab-head img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; }
   .micro-list { display: flex; flex-direction: column; gap: 8px; }
-  .micro-item {
-    background: var(--panel-2); border-radius: 9px; padding: 9px 11px;
-    font-size: 12.5px; position: relative; border: 1px solid var(--border);
-  }
+  .micro-item { background: var(--panel-2); border-radius: 9px; padding: 9px 11px; font-size: 12.5px; position: relative; border: 1px solid var(--border); }
 
-  /* Prop Tracker Table */
+  /* Tracker */
   .tracker-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .tracker-table th, .tracker-table td {
-    border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top;
-  }
+  .tracker-table th, .tracker-table td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
   .tracker-table th { background: var(--panel-2); color: var(--muted); font-weight: 600; }
 
-  /* Gallery & Prompts */
+  /* Gallery */
   .wall-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
-  .wall-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden;
-  }
+  .wall-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .wall-card img { width: 100%; height: 210px; object-fit: cover; display: block; cursor: zoom-in; background: #fff; }
   .wall-card .w-foot { padding: 10px 12px; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; }
 
@@ -203,33 +186,35 @@
   .toast.show { opacity: 1; transform: translateY(0); }
 
   @media (max-width: 1050px) {
-    .graph-layout, .board-cols, .lab-grid, .wall-grid { grid-template-columns: 1fr; }
+    .graph-layout, .board-cols, .lab-grid, .wall-grid, .sup-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <header class="header">
   <div class="logo-wrap">
-    <span class="logo-pill">B版 · 导演监控台</span>
+    <span class="logo-pill">两季 70 集 · 导演总控台</span>
     <h1 class="logo-title">晚风有信</h1>
     <span style="font-size:12px;color:var(--muted)" id="saveHint">点击任意文本实时修改并自动保存</span>
   </div>
   <nav class="tabs">
-    <button class="tab-btn active" data-view="graph">🕸️ 交互关系图谱</button>
+    <button class="tab-btn active" data-view="graph">🕸️ 关系图谱与配角</button>
     <button class="tab-btn" data-view="kanban">🎬 两季70集看板</button>
     <button class="tab-btn" data-view="lab">✨ 活人感横向对照</button>
-    <button class="tab-btn" data-view="tracker">🧷 高级虐与伏笔闭环</button>
-    <button class="tab-btn" data-view="studio">🖼️ 全资产灯箱与LibTV词</button>
+    <button class="tab-btn" data-view="tracker">🧷 白日高虐与伏笔</button>
+    <button class="tab-btn" data-view="studio">🖼️ 全资产灯箱与词库</button>
   </nav>
   <div class="hdr-actions">
     <button class="btn btn-teal" id="exportMd">📥 导出 MD</button>
     <button class="btn" id="exportJson">💾 备份</button>
+    <button class="btn" id="importJson">📂 导入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" />
     <button class="btn" id="resetBtn">🔄 重置</button>
   </div>
 </header>
 
 <div class="container">
-  <!-- View 1: Interactive Relationship Graph -->
+  <!-- View 1: Graph + Supporting Cast -->
   <section class="view active" id="view-graph">
     <div class="graph-layout">
       <div class="panel">
@@ -239,19 +224,26 @@
         </div>
         <div class="graph-stage" id="graphStage">
           <svg class="graph-svg" viewBox="0 0 600 470" preserveAspectRatio="none" id="graphSvg"></svg>
-          <!-- Character nodes positioned cleanly -->
         </div>
         <div style="margin-top:12px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
           <span>● 青线：主 CP 十年宿命线（沈清和 × 许知遥）</span>
           <span>● 暖琥珀线：副 CP 双向破戒线（周南絮 × 林见夏）</span>
-          <span>● 灰白线：4 条群像交叉化学反应线（均可点击修改）</span>
+          <span>● 灰白线：4 条群像交叉化学反应线</span>
         </div>
       </div>
       <div class="panel" id="inspectorPanel"></div>
     </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>6 位核心功能配角（点击文字实时修改）</span>
+        <button class="btn" id="addSupBtn">+ 新增配角</button>
+      </div>
+      <div class="sup-grid" id="supGrid"></div>
+    </div>
   </section>
 
-  <!-- View 2: Two-Season 70-Episode Kanban & Emotion Curve -->
+  <!-- View 2: Kanban + Curve -->
   <section class="view" id="view-kanban">
     <div class="season-switch">
       <button class="btn btn-teal" id="btnS1">第一季：《潮声未歇》（S1 E01–E35）</button>
@@ -260,7 +252,7 @@
     </div>
     <div class="curve-box">
       <div class="panel-title" style="margin-bottom:8px">
-        <span id="curveTitle">本季甜/虐情绪心电图（青线＝主 CP ｜ 琥珀线＝副 CP · 严防连续压抑或流水账）</span>
+        <span>本季甜/虐情绪心电图（青线＝主 CP ｜ 琥珀线＝副 CP · 甜虐错峰）</span>
         <span class="chip rose">白日极静高级虐峰值对齐</span>
       </div>
       <svg id="emotionSvg" viewBox="0 0 1000 130" style="width:100%;height:125px;display:block"></svg>
@@ -268,18 +260,16 @@
     <div class="board-cols" id="kanbanCols"></div>
   </section>
 
-  <!-- View 3: Living Character Lab (4-column side-by-side anti-bleed check) -->
+  <!-- View 3: Living Character Lab -->
   <section class="view" id="view-lab">
-    <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-      <div>
-        <h2 style="margin:0 0 4px;font-size:19px">四位主角「活人感 × 灵动反差」横向同屏对照</h2>
-        <span style="font-size:13px;color:var(--muted)">把四个人摆在同一行写剧本，一眼检查语气、口头禅和小行为有没有串味。支持直接新增细节。</span>
-      </div>
+    <div style="margin-bottom:14px">
+      <h2 style="margin:0 0 4px;font-size:19px">四位主角「活人感 × 灵动反差」横向同屏对照</h2>
+      <span style="font-size:13px;color:var(--muted)">四列并排检查语气、口头禅和小行为防串味，支持随时新增细节。</span>
     </div>
     <div class="lab-grid" id="labGrid"></div>
   </section>
 
-  <!-- View 4: Angst & Prop Closure Tracker -->
+  <!-- View 4: Props & White-Daylight Angst -->
   <section class="view" id="view-tracker">
     <div class="panel" style="margin-bottom:20px">
       <div class="panel-title">
@@ -293,19 +283,19 @@
     </div>
     <div class="panel">
       <div class="panel-title">
-        <span>六大「去暴雨 · 白日极静高级虐」监控卡</span>
+        <span>六大白日极静高级虐监控卡</span>
         <span class="chip rose">晴天 · 洁净 · 体面 · 窒息</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px" id="angstGridB"></div>
     </div>
   </section>
 
-  <!-- View 5: Visual Asset Wall & LibTV Prompts -->
+  <!-- View 5: Full Asset Wall & Prompts -->
   <section class="view" id="view-studio">
     <div class="panel" style="margin-bottom:20px">
       <div class="panel-title">
-        <span>全剧定版视觉资产灯箱（7 张角色卡 + 2 张场景空镜 + 官方主海报 · 点击放大）</span>
-        <span class="chip">本地原图直连</span>
+        <span>全剧定版视觉资产灯箱（全部 7 张角色卡 + 2 张电影空镜 + 官方主海报 · 点击放大）</span>
+        <span class="chip">10 项本地原图直连</span>
       </div>
       <div class="wall-grid" id="wallGrid"></div>
     </div>
@@ -323,9 +313,9 @@
 <div class="toast" id="toast">已保存</div>
 
 <script>
-const KEY_B = 'wanfeng_youxin_v3_edition_B';
+const KEY_STUDIO = 'wanfeng_director_studio_v1';
 
-const INIT_B = {
+const INIT_DATA = {
   nodes: {
     shen: {
       id: 'shen', name: '沈清和', group: 'main', x: 24, y: 27, age: '34 岁', height: '173 cm',
@@ -372,12 +362,20 @@ const INIT_B = {
     { id: 'xu-zhou', from: 'xu', to: 'zhou', kind: 'cross', label: '嘴硬损友', title: '许知遥 × 周南絮｜互相掀底牌', desc: '周南絮免提打响底层抽屉旧手机拆穿许知遥嘴硬；许知遥冷幽默一句“我生病她叫我自己点外卖”精准掀翻周南絮对林见夏的唯一偏爱。' },
     { id: 'shen-lin', from: 'shen', to: 'lin', kind: 'cross', label: '镜头透视镜', title: '沈清和 × 林见夏｜取景框里的真相', desc: '林见夏凌晨四点跟拍泥滩，第一个透过镜头发现沈清和偷看许知遥的克制深情，并在第二季借剪辑素材巧妙助攻主CP破冰。' }
   ],
+  supporting: [
+    { name: '陈伯（68 岁）', role: '白沙巷老渡工 / 小卖部看守', func: '42年渡轮活化石，许知遥无障碍设施实测官、林见夏纪录片灵魂人物，也是第二季老商户去留风波的核心承载者。' },
+    { name: '许外婆（离世 76 岁）', role: '许知遥童年唯一归属', func: '烧一手好沙茶面；S1 E33 烈日晴天离世彻底抽干许知遥最后的退路，直接触发下午三点玄关清空拖鞋决裂。' },
+    { name: '陆明远（40 岁）', role: '南屿城投项目总监（甲方）', func: '效率与政绩导向资本逻辑代表；砍湿地、压无障碍造价、拿尾款逼删纪录片，是倒逼四女主守住底线的现实引擎。' },
+    { name: '苏宁（32 岁）', role: '青禾建筑事务所联合创始人', func: '天天举着财务报表追周南絮喊穷的务实伙伴，把周南絮表面光鲜实则发不出工资的现实账单具体化。' },
+    { name: '程安宁（33 岁）', role: '周南絮体面前任 / 招商顾问', func: '当年屈服家庭分手出国；S1 中后段作为商业招商顾问短暂回南屿，刺激林见夏吃醋与映照周南絮旧伤。' },
+    { name: '沈母赵淑兰（61 岁）', role: '退休三甲医院主任医师', func: '极度讲究体面与规划；S2 住院隔帘后一句“把袖口泥擦擦，咱们一向体面”压垮沈清和在饮水机旁捏扁纸杯。' }
+  ],
   kanban: {
     s1: [
       { ep: 'S1 E01–E09', title: '入夏重逢 & 误认情敌', cards: [
         { type: 'main', tag: 'S1 E02–04', text: '会议室冷冽重逢喊“沈老师”→ 脱口报 11 位旧号谎称换了 → 周南絮免提打响抽屉旧手机，冬至最后一条短信初曝' },
         { type: 'sub', tag: 'S1 E01–05', text: '清吧误拍删片 → 会议室白西装“周总工”反杀 → 撞见共伞报门禁密码，林见夏正式开启“盯梢情敌”行动' },
-        { type: 'main', tag: 'S1 E06–09', text: '穿插 18 岁南屿一中暴雨初遇与明海大学录取追光；许知遥极简微水泥工作室与浅青色海星杯伏笔' }
+        { type: 'main', tag: 'S1 E06–09', text: '穿插 18 岁南屿一中初遇与明海大学录取追光；许知遥极简微水泥工作室与浅青色海星杯伏笔' }
       ]},
       { ep: 'S1 E10–E18', title: '追光逆转 & 深夜自刀', cards: [
         { type: 'main', tag: 'S1 E12–14', text: '离岛红树林栈道林见夏抓拍深情 → 泥滩扭脚无缝镜像“21 岁老楼五楼背她去医院”照顾逆转' },
@@ -433,7 +431,7 @@ const INIT_B = {
     { cp: '副CP · S2 E14', title: '拉下半扇百叶窗的事务所', desc: '下午两点阳光通透，林见夏先替周南絮拉下半扇百叶窗护她老板体面，再把硬盘与备用钥匙整齐摆在蓝图上冷静离开。' }
   ],
   wall: [
-    { title: '官方主视觉海报（竖版）', tag: '海报', img: './宣传海报/01_晚风有信_官方主海报_竖版.jpg' },
+    { title: '官方主视觉海报（竖版）', tag: '宣传海报', img: './宣传海报/01_晚风有信_官方主海报_竖版.jpg' },
     { title: '许知遥极简微水泥工作室', tag: '场景空镜', img: './场景资产/01_许知遥_白沙巷工业设计工作室空镜.jpg' },
     { title: '白沙巷旧候船厅外廊日落', tag: '场景空镜', img: './场景资产/02_白沙巷旧渡轮候船厅外廊空镜.jpg' },
     { title: '许知遥 C1 职场设计卡', tag: '169cm', img: './定版角色卡/01_许知遥_定版角色卡.png' },
@@ -441,11 +439,12 @@ const INIT_B = {
     { title: '沈清和 C1 盘发职场卡', tag: '173cm', img: './定版角色卡/02_沈清和_定版角色卡.jpg' },
     { title: '沈清和 C2 披发大衣卡', tag: '173cm', img: './定版角色卡/02B_沈清和_披发大衣角色卡.jpg' },
     { title: '周南絮 C1 179 白西装卡', tag: '179cm', img: './定版角色卡/03_周南絮_定版角色卡.jpg' },
+    { title: '林见夏 C1 牛仔外拍卡', tag: '168cm', img: './定版角色卡/04_林见夏_定版角色卡.jpg' },
     { title: '林见夏 C2 丸子头衬衫卡', tag: '168cm', img: './定版角色卡/04B_林见夏_丸子头衬衫角色卡.jpg' }
   ],
   prompts: [
-    { title: '《白日孤岛》4 人高级虐竖版海报（去暴雨 · 晴天刺眼日光）', text: '顶级院线文艺片风格国产双女主高级虐向宣传海报（9:16 竖版，无雨晴天、清冷刺眼的午后白日自然光、低饱和冷灰与微暖日光反差，35mm柯达胶片颗粒，8k超清）。白沙巷海边极简玻璃连廊与旧码头日光长廊。四位主角严格锁脸（173cm沈清和、169cm窄V脸许知遥、179cm周南絮、168cm林见夏，绝不变胖）：前景左沈清和眼尾微红攥白色签证，前景右半步外许知遥背身捏亮屏旧手机；中后百叶窗光影后周南絮轻抵银色钥匙，廊道尽头林见夏怀抱黑色固态硬盘挺直脊背离去。上方晴空排布深炭色手写瘦金行楷艺术大字“晚风有信”，下方极细小字“最痛的告别从不声嘶力竭，阳光很好，我们只是体面地松开了手”。' },
-    { title: '《下午三点玄关空鞋位》主 CP 高级虐海报', text: '戛纳文艺片质感双女主高级虐心电影海报（9:16 竖版，晴朗下午三点斜射阳光、洁净清冷极简公寓玄关，绝非雨夜）。鞋柜底层只摆一双米白乐福鞋与擦得反光的空位，玄关柜整齐叠放蓝色出国文件夹与白色海外伴侣签证。左侧173cm沈清和体面克制却眼底泛红心死；右侧微暗处169cm窄V脸许知遥低垂鹿眼克制告别。上方浅灰墙面排布深炭黑手写行楷“晚风有信”，下方极细小字“阳光很好的下午，你替我算好了一切，唯独清走了自己的拖鞋”。' },
+    { title: '《白日孤岛》4 人高级虐竖版海报（晴天刺眼日光）', text: '顶级院线文艺片风格国产双女主高级虐向宣传海报（9:16 竖版，清冷刺眼的午后白日自然光、低饱和冷灰与微暖日光反差，35mm柯达胶片颗粒，8k超清）。白沙巷海边极简玻璃连廊与旧码头日光长廊。四位主角严格锁脸（173cm沈清和、169cm窄V脸许知遥、179cm周南絮、168cm林见夏，绝不变胖）：前景左沈清和眼尾微红攥白色签证，前景右半步外许知遥背身捏亮屏旧手机；中后百叶窗光影后周南絮轻抵银色钥匙，廊道尽头林见夏怀抱黑色固态硬盘挺直脊背离去。上方晴空排布深炭色手写瘦金行楷艺术大字“晚风有信”，下方极细小字“最痛的告别从不声嘶力竭，阳光很好，我们只是体面地松开了手”。' },
+    { title: '《下午三点玄关空鞋位》主 CP 高级虐海报', text: '戛纳文艺片质感双女主高级虐心电影海报（9:16 竖版，晴朗下午三点斜射阳光、洁净清冷极简公寓玄关）。鞋柜底层只摆一双米白乐福鞋与擦得反光的空位，玄关柜整齐叠放蓝色出国文件夹与白色海外伴侣签证。左侧173cm沈清和体面克制却眼底泛红心死；右侧微暗处169cm窄V脸许知遥低垂鹿眼克制告别。上方浅灰墙面排布深炭黑手写行楷“晚风有信”，下方极细小字“阳光很好的下午，你替我算好了一切，唯独清走了自己的拖鞋”。' },
     { title: '《百叶窗后的蓝图与钥匙》副 CP 高级虐海报', text: '现代都市极简高级虐向双女主电影海报（9:16 竖版，下午两点通透日光透过百叶窗切出锐利光斑）。挑高极简建筑事务所，百叶窗拉下半扇，长桌蓝图正中整齐并排摆着黑色移动硬盘与银色备用钥匙。左侧179cm周南絮单穿垂坠黑衬衫撑桌脸色苍白；右侧门边明亮日光处168cm林见夏轻带玻璃门最后回头，眼眶微红清醒坚定。上方墙面排布深炭色手写连笔“晚风有信”，下方极细小字“连争吵我都替你拉上了百叶窗，可你从来没问过我愿不愿意一起扛”。' },
     { title: '《南屿一中》全员校服平行时空海报', text: '高级国产青春文艺电影概念海报（9:16 竖版，夏日蝉鸣与海风，35mm胶片）。南屿一中旧教学楼薄荷绿木窗走廊，四位主角严格锁脸换穿夏季学院风白衬衫藏青校服：173cm沈清和、169cm窄V脸许知遥、179cm松垮领带周南絮、168cm百褶裙持微单林见夏。上方天空排布白色手写行楷“晚风有信”，下方小字“原来我们穿过同一套校服，只是隔着三年又三年才重逢”。' }
   ]
@@ -458,13 +457,13 @@ let imgToggle = { shen: 0, xu: 0, zhou: 0, lin: 0 };
 
 function loadDB() {
   try {
-    const s = localStorage.getItem(KEY_B);
-    return s ? JSON.parse(s) : structuredClone(INIT_B);
-  } catch (e) { return structuredClone(INIT_B); }
+    const s = localStorage.getItem(KEY_STUDIO);
+    return s ? JSON.parse(s) : structuredClone(INIT_DATA);
+  } catch (e) { return structuredClone(INIT_DATA); }
 }
 function saveDB(msg = '已自动保存') {
   try {
-    localStorage.setItem(KEY_B, JSON.stringify(db));
+    localStorage.setItem(KEY_STUDIO, JSON.stringify(db));
     document.getElementById('saveHint').textContent = `${msg} · ${new Date().toLocaleTimeString()}`;
   } catch (e) {}
 }
@@ -482,7 +481,6 @@ function openLB(src) {
 }
 document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
 
-// 1. Graph View
 function renderGraph() {
   const stage = document.getElementById('graphStage');
   const svg = document.getElementById('graphSvg');
@@ -501,7 +499,6 @@ function renderGraph() {
     line.onclick = () => { selected = { kind: 'edge', id: e.id }; renderGraph(); };
     svg.appendChild(line);
 
-    // Offset label slightly for diagonals to prevent center overlap
     let mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2 - 7;
     if (e.id === 'xu-zhou') { mx -= 52; my += 26; }
     if (e.id === 'shen-lin') { mx += 52; my += 26; }
@@ -524,7 +521,37 @@ function renderGraph() {
   });
 
   renderInspector();
+  renderSupporting();
 }
+
+function renderSupporting() {
+  const sg = document.getElementById('supGrid');
+  sg.innerHTML = '';
+  db.supporting.forEach((s, idx) => {
+    const c = document.createElement('div');
+    c.className = 'field-box';
+    c.style.marginBottom = '0';
+    c.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px">
+        <div><strong class="sn" style="font-size:13.5px"></strong> <span class="chip amber sr" style="margin-left:4px"></span></div>
+        <span style="cursor:pointer;color:var(--muted)" title="删除">×</span>
+      </div>
+      <div class="sf" style="font-size:12.5px;color:var(--muted)"></div>
+    `;
+    c.querySelector('.sn').textContent = s.name;
+    c.querySelector('.sr').textContent = s.role;
+    c.querySelector('.sf').textContent = s.func;
+    editable(c.querySelector('.sn'), v => s.name = v);
+    editable(c.querySelector('.sr'), v => s.role = v);
+    editable(c.querySelector('.sf'), v => s.func = v);
+    c.querySelector('span[title="删除"]').onclick = () => { db.supporting.splice(idx, 1); saveDB(); renderSupporting(); };
+    sg.appendChild(c);
+  });
+}
+document.getElementById('addSupBtn').onclick = () => {
+  db.supporting.push({ name: '新配角', role: '身份定位', func: '点击补充剧情因果作用...' });
+  saveDB(); renderSupporting();
+};
 
 function renderInspector() {
   const p = document.getElementById('inspectorPanel');
@@ -558,19 +585,16 @@ function renderInspector() {
       </div>
       <div class="field-box"><div class="field-lbl">关系定位标题</div><div class="field-val" style="font-weight:700;font-size:15px" id="ed-et"></div></div>
       <div class="field-box"><div class="field-lbl">两季完整关系走向与因果功能</div><div class="field-val" id="ed-ed" style="line-height:1.75"></div></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:10px">提示：点击左侧任意其他连线或人物头像即可快速切换检查。</div>
     `;
     const t = document.getElementById('ed-et'); t.textContent = e.title; editable(t, v => e.title = v);
     const d = document.getElementById('ed-ed'); d.textContent = e.desc; editable(d, v => e.desc = v);
   }
 }
 
-// 2. Kanban + Emotion Curve
 function renderKanban() {
   document.getElementById('btnS1').className = `btn ${activeSeason === 's1' ? 'btn-teal' : ''}`;
   document.getElementById('btnS2').className = `btn ${activeSeason === 's2' ? 'btn-teal' : ''}`;
 
-  // Draw emotion curve SVG
   const svg = document.getElementById('emotionSvg');
   const mainPts = activeSeason === 's1'
     ? '30,72 180,55 340,42 520,32 700,48 860,108 970,115'
@@ -593,14 +617,11 @@ function renderKanban() {
 
   const cols = document.getElementById('kanbanCols');
   cols.innerHTML = '';
-  db.kanban[activeSeason].forEach((col, cIdx) => {
+  db.kanban[activeSeason].forEach(col => {
     const el = document.createElement('div');
     el.className = 'board-col';
     el.innerHTML = `
-      <div class="col-head">
-        <div class="ep-tag">${col.ep}</div>
-        <h4 class="ct"></h4>
-      </div>
+      <div class="col-head"><div class="ep-tag">${col.ep}</div><h4 class="ct"></h4></div>
       <div class="cards-wrap" style="display:flex;flex-direction:column;gap:10px;flex:1"></div>
       <button class="btn" style="width:100%">+ 新增剧情卡</button>
     `;
@@ -634,7 +655,6 @@ function renderKanban() {
 document.getElementById('btnS1').onclick = () => { activeSeason = 's1'; renderKanban(); };
 document.getElementById('btnS2').onclick = () => { activeSeason = 's2'; renderKanban(); };
 
-// 3. Living Lab
 function renderLab() {
   const g = document.getElementById('labGrid');
   g.innerHTML = '';
@@ -671,11 +691,10 @@ function renderLab() {
   });
 }
 
-// 4. Tracker (Props + Angst)
 function renderTracker() {
   const tb = document.getElementById('propBody');
   tb.innerHTML = '';
-  db.props.forEach((pr, idx) => {
+  db.props.forEach(pr => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td class="pn" style="font-weight:700;color:var(--teal)"></td><td class="ps"></td><td class="pc"></td><td class="pp"></td>`;
     tr.querySelector('.pn').textContent = pr.name;
@@ -708,7 +727,6 @@ document.getElementById('addPropBtn').onclick = () => {
   saveDB(); renderTracker();
 };
 
-// 5. Asset Wall & Prompts
 function renderStudio() {
   const wg = document.getElementById('wallGrid');
   wg.innerHTML = '';
@@ -722,7 +740,7 @@ function renderStudio() {
 
   const pg = document.getElementById('promptGridB');
   pg.innerHTML = '';
-  db.prompts.forEach((p, idx) => {
+  db.prompts.forEach(p => {
     const c = document.createElement('div');
     c.className = 'field-box';
     c.style.padding = '14px';
@@ -748,7 +766,6 @@ document.getElementById('addPromptB').onclick = () => {
   saveDB(); renderStudio();
 };
 
-// Tabs
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -764,36 +781,48 @@ function dl(name, txt, mime) {
   a.download = name; a.click();
 }
 document.getElementById('exportMd').onclick = () => {
-  let md = `# 《晚风有信》B版导演监控台导出总稿\n\n## 一、四位主角\n`;
+  let md = `# 《晚风有信》导演总控台导出总稿\n\n## 一、四位主角\n`;
   Object.values(db.nodes).forEach(n => {
     md += `\n### ${n.name}（${n.age} · ${n.height} · ${n.role}）\n> ${n.tagline}\n- 创伤：${n.wound}\n- 语感：${n.voice}\n`;
     n.behaviors.forEach(b => { md += `- 小行为/灵动：${b}\n`; });
   });
   md += `\n## 二、六条关系网\n`;
   db.edges.forEach(e => { md += `- **${e.title}**：${e.desc}\n`; });
-  md += `\n## 三、两季 70 集看板\n### 第一季\n`;
+  md += `\n## 三、6 位功能配角\n`;
+  db.supporting.forEach(s => { md += `- **${s.name}（${s.role}）**：${s.func}\n`; });
+  md += `\n## 四、两季 70 集看板\n### 第一季\n`;
   db.kanban.s1.forEach(c => { md += `\n#### ${c.ep} ${c.title}\n`; c.cards.forEach(x => { md += `- [${x.tag}] ${x.text}\n`; }); });
   md += `\n### 第二季\n`;
   db.kanban.s2.forEach(c => { md += `\n#### ${c.ep} ${c.title}\n`; c.cards.forEach(x => { md += `- [${x.tag}] ${x.text}\n`; }); });
-  md += `\n## 四、6 大伏笔闭环\n`;
+  md += `\n## 五、6 大伏笔闭环\n`;
   db.props.forEach(p => { md += `- **${p.name}**：埋设(${p.setup}) → 引爆(${p.climax}) → 回收(${p.payoff})\n`; });
-  dl('晚风有信_B版导演台导出.md', md, 'text/markdown;charset=utf-8');
-  toast('已导出 Markdown！');
+  dl('晚风有信_导演总控台导出.md', md, 'text/markdown;charset=utf-8');
+  toast('已导出最新 Markdown！');
 };
 document.getElementById('exportJson').onclick = () => {
-  dl('晚风有信_B版备份.json', JSON.stringify(db, null, 2), 'application/json');
+  dl('晚风有信_导演台备份.json', JSON.stringify(db, null, 2), 'application/json');
   toast('已导出 JSON 备份！');
 };
+document.getElementById('importJson').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { db = JSON.parse(r.result); saveDB('已导入备份'); renderAll(); toast('导入成功！'); }
+    catch { toast('JSON 格式无效'); }
+  };
+  r.readAsText(f);
+};
 document.getElementById('resetBtn').onclick = () => {
-  if (confirm('恢复为 V3.0 默认数据？')) {
-    db = structuredClone(INIT_B); saveDB('已重置'); renderAllB(); toast('已恢复默认定稿');
+  if (confirm('恢复为《晚风有信》V3.0 默认定稿数据？')) {
+    db = structuredClone(INIT_DATA); saveDB('已重置'); renderAll(); toast('已恢复默认定稿');
   }
 };
 
-function renderAllB() {
+function renderAll() {
   renderGraph(); renderKanban(); renderLab(); renderTracker(); renderStudio();
 }
-renderAllB();
+renderAll();
 </script>
 </body>
 </html>
