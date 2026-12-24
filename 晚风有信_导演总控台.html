@@ -295,7 +295,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-view="graph">🕸️ 关系图谱与配角</button>
     <button class="tab-btn" data-view="kanban">🎬 两季70集看板</button>
-    <button class="tab-btn" data-view="scripts">📖 26集剧本库</button>
+    <button class="tab-btn" data-view="scripts">📖 30集剧本库</button>
     <button class="tab-btn" data-view="novel">✍️ 小说连载阅读</button>
     <button class="tab-btn" data-view="lab">✨ 活人感横向对照</button>
     <button class="tab-btn" data-view="tracker">🧷 白日高虐与伏笔</button>
@@ -436,8 +436,16 @@
   <section class="view" id="view-studio">
     <div class="panel" style="margin-bottom:20px">
       <div class="panel-title">
-        <span>全剧定版视觉资产灯箱（4 张最新终极成年定版卡 + 副造型/年少卡 + 4 张标准体态素体卡 · 旧场景与旧海报已清空 · 点击放大）</span>
-        <span class="chip">20 项本地原图直连</span>
+        <span>全剧定版视觉资产灯箱（主角 / 锁脸 / 年少 / 配角 / 2026 场景与 720° / 3D 多机位切片 / 道具 · 点击放大）</span>
+        <span class="chip" id="wallCountChip">67 项本地原图直连</span>
+      </div>
+      <div class="era-bar" id="wallFilterBar" style="margin-bottom:14px">
+        <button class="era-btn active" data-wf="all">✨ 全部母版</button>
+        <button class="era-btn" data-wf="lead">👤 四主角（成年/锁脸/年少/素体）</button>
+        <button class="era-btn" data-wf="sup">🎭 7位核心配角</button>
+        <button class="era-btn" data-wf="scene">🏙️ 2026主场景与720°</button>
+        <button class="era-btn" data-wf="broll">🌉 城市空镜与信物道具</button>
+        <button class="era-btn young" data-wf="slices">📐 3D虚拟摄像机与道具切片（20）</button>
       </div>
       <div class="wall-grid" id="wallGrid"></div>
     </div>
@@ -455,7 +463,7 @@
 <div class="toast" id="toast">已保存</div>
 
 <script>
-const KEY_STUDIO = 'wanfeng_director_studio_v26';
+const KEY_STUDIO = 'wanfeng_director_studio_v28';
 
 const INIT_DATA = {
   nodes: {
@@ -640,7 +648,43 @@ const INIT_DATA = {
     { title: '程安宁 · 33岁 174cm 海归顾问（核心配角定版）', tag: '配角·174cm', img: './定版角色卡/08_程安宁_33岁174高阶海归前任定版.jpg' },
     { title: '苏宁 · 32岁 172cm 高马尾建筑合伙人（核心配角定版）', tag: '配角·172cm', img: './定版角色卡/09_苏宁_32岁172高马尾建筑合伙人定版.jpg' },
     { title: '许外婆 · 76岁 166cm 温柔银发外婆（核心配角定版）', tag: '配角·166cm', img: './定版角色卡/10_许外婆_76岁166温柔银发外婆定版.jpg' },
-    { title: '许母林芳 · 54岁 168cm 温婉克制定版（核心配角定版）', tag: '配角·168cm', img: './定版角色卡/11_林芳_54岁168许母温婉克制定版.jpg' }
+    { title: '许母林芳 · 54岁 168cm 温婉克制定版（核心配角定版）', tag: '配角·168cm', img: './定版角色卡/11_林芳_54岁168许母温婉克制定版.jpg' },
+    { title: '白沙湾艺术码头 · 历史候船楼全景母版（2026核心大场面）', tag: '场景·主控', img: './场景资产/01_白沙湾艺术码头_历史候船楼全景母版.jpg' },
+    { title: '白沙湾艺术码头 · 2×2 四机位空间锚点卡（含蓝调夜景）', tag: '场景·4机位', img: './场景资产/01B_白沙湾艺术码头_2x2四机位空间锚点卡.jpg' },
+    { title: '许知遥 · 极简微水泥工作室 Loft（2:1 标准720°全景）', tag: '720°·室内', img: './场景资产/02_许知遥_极简微水泥工作室Loft_720全景母版.jpg' },
+    { title: '周南絮 · 青禾滨江幕墙建筑事务所（2:1 标准720°全景）', tag: '720°·室内', img: './场景资产/03_周南絮_青禾滨江建筑事务所_720全景母版.jpg' },
+    { title: '沈清和 · 南屿湾顶奢艺术海景公寓（2:1 标准720°全景）', tag: '720°·室内', img: './场景资产/04_沈清和_南屿湾艺术海景公寓_720全景母版.jpg' },
+    { title: '南堤红树林湿地 · 悬浮木栈道清晨空镜', tag: '场景·生态', img: './场景资产/05_南堤红树林湿地_悬浮木栈道清晨空镜.jpg' },
+    { title: '南屿城投 · 270° 海景玻璃幕墙大会议室', tag: '场景·商战', img: './场景资产/06_南屿城投_270度海景玻璃大会议室.jpg' },
+    { title: '城市定场空镜 · 2026 南屿滨海天际线与海岛美术馆航拍', tag: '空镜·航拍', img: './场景资产/07_城市空镜_2026南屿滨海天际线高空航拍.jpg' },
+    { title: '城市定场空镜 · 南屿跨海斜拉大桥蓝调夜景', tag: '空镜·夜景', img: './场景资产/08_城市空镜_南屿跨海大桥蓝调夜景.jpg' },
+    { title: '城市定场空镜 · 跨城18号海景高架快轨黄金日落', tag: '空镜·日落', img: './场景资产/09_城市空镜_跨城18号海景快轨黄金日落.jpg' },
+    { title: '城市定场空镜 · 白沙湾滨海艺术街区观海林荫大道', tag: '空镜·街景', img: './场景资产/10_城市空镜_白沙湾滨海艺术林荫大道.jpg' },
+    { title: '情绪补场 · 南屿滨海暗调爵士清吧（S1 E01拱窗初遇）', tag: '场景·清吧', img: './场景资产/11_情绪补场_南屿滨海爵士清吧拱窗夜色.jpg' },
+    { title: '情绪补场 · 南屿07号典藏渡轮船尾甲板蓝调夜航（S2 E28热吻）', tag: '场景·渡轮', img: './场景资产/12_情绪补场_南屿07号渡轮船尾甲板蓝调夜航.jpg' },
+    { title: '情绪补场 · 私立三甲医院纯白海景长廊饮水机（白日高虐）', tag: '场景·医院', img: './场景资产/13_情绪补场_私立三甲医院纯白海景长廊饮水机.jpg' },
+    { title: '情绪补场 · 林见夏滨海顶配导演剪辑调色 Loft（21:9宽银幕）', tag: '场景·剪辑室', img: './场景资产/14_情绪补场_林见夏顶配导演剪辑调色Loft.jpg' },
+    { title: '全剧核心信物 · 四大灵魂道具 2×2 锁样母版', tag: '道具·4信物', img: './场景资产/15_核心信物_四大灵魂道具2x2锁样母版.jpg' },
+    { title: '白沙湾切片 · 01 高空3D航拍全景', tag: '切片·码头', img: './场景资产/多机位与道具切片/01_白沙湾艺术码头四机位/01_高空3D航拍全景.jpg' },
+    { title: '白沙湾切片 · 02 洞石拱廊与复古邮筒', tag: '切片·码头', img: './场景资产/多机位与道具切片/01_白沙湾艺术码头四机位/02_洞石拱廊与复古邮筒.jpg' },
+    { title: '白沙湾切片 · 03 临海栏杆反打天际线', tag: '切片·码头', img: './场景资产/多机位与道具切片/01_白沙湾艺术码头四机位/03_临海栏杆反打天际线.jpg' },
+    { title: '白沙湾切片 · 04 蓝调黄昏夜景', tag: '切片·码头', img: './场景资产/多机位与道具切片/01_白沙湾艺术码头四机位/04_蓝调黄昏夜景.jpg' },
+    { title: '许知遥工作室 3D直出 · 01 正面全景窗与工作台', tag: '切片·3D工作室', img: './场景资产/多机位与道具切片/02_许知遥工作室/01_正面全景窗与工作台.jpg' },
+    { title: '许知遥工作室 3D直出 · 02 右侧悬浮楼梯与二楼Loft', tag: '切片·3D工作室', img: './场景资产/多机位与道具切片/02_许知遥工作室/02_右侧悬浮楼梯与二楼Loft.jpg' },
+    { title: '许知遥工作室 3D直出 · 03 左侧定制工具柜墙', tag: '切片·3D工作室', img: './场景资产/多机位与道具切片/02_许知遥工作室/03_左侧定制工具柜墙.jpg' },
+    { title: '许知遥工作室 3D直出 · 04 正后方黑框玻璃玄关门', tag: '切片·3D工作室', img: './场景资产/多机位与道具切片/02_许知遥工作室/04_正后方黑框玻璃玄关门.jpg' },
+    { title: '青禾事务所 3D直出 · 01 百叶窗与绘图桌主场', tag: '切片·3D事务所', img: './场景资产/多机位与道具切片/03_周南絮青禾事务所/01_百叶窗与绘图桌主场.jpg' },
+    { title: '青禾事务所 3D直出 · 02 左侧建筑模型台与天际线', tag: '切片·3D事务所', img: './场景资产/多机位与道具切片/03_周南絮青禾事务所/02_左侧建筑模型台与天际线.jpg' },
+    { title: '青禾事务所 3D直出 · 03 右侧胡桃木蓝图样本墙', tag: '切片·3D事务所', img: './场景资产/多机位与道具切片/03_周南絮青禾事务所/03_右侧胡桃木蓝图样本墙.jpg' },
+    { title: '青禾事务所 3D直出 · 04 正后方玻璃双开门接待厅', tag: '切片·3D事务所', img: './场景资产/多机位与道具切片/03_周南絮青禾事务所/04_正后方玻璃双开门接待厅.jpg' },
+    { title: '沈清和公寓 3D直出 · 01 正面海景阳台与生态瓶', tag: '切片·3D公寓', img: './场景资产/多机位与道具切片/04_沈清和海景公寓/01_正面海景阳台与生态瓶.jpg' },
+    { title: '沈清和公寓 3D直出 · 02 左侧弧形沙发与画廊墙', tag: '切片·3D公寓', img: './场景资产/多机位与道具切片/04_沈清和海景公寓/02_左侧弧形沙发与艺术画廊墙.jpg' },
+    { title: '沈清和公寓 3D直出 · 03 右侧洞石中岛与白冰箱', tag: '切片·3D公寓', img: './场景资产/多机位与道具切片/04_沈清和海景公寓/03_右侧洞石中岛与白冰箱.jpg' },
+    { title: '沈清和公寓 3D直出 · 04 后方洞石悬空鞋柜玄关', tag: '切片·3D公寓', img: './场景资产/多机位与道具切片/04_沈清和海景公寓/04_后方洞石悬空鞋柜玄关.jpg' },
+    { title: '核心信物切片 · 01 浅青色海星陶瓷杯', tag: '切片·道具', img: './场景资产/多机位与道具切片/05_四大核心灵魂信物道具/01_浅青色海星陶瓷杯.jpg' },
+    { title: '核心信物切片 · 02 歪脖子手工小木海豚', tag: '切片·道具', img: './场景资产/多机位与道具切片/05_四大核心灵魂信物道具/02_歪脖子手工小木海豚.jpg' },
+    { title: '核心信物切片 · 03 渡轮钥匙扣备用钥匙', tag: '切片·道具', img: './场景资产/多机位与道具切片/05_四大核心灵魂信物道具/03_渡轮钥匙扣备用钥匙.jpg' },
+    { title: '核心信物切片 · 04 泛黄明信片与插线旧黑手机', tag: '切片·道具', img: './场景资产/多机位与道具切片/05_四大核心灵魂信物道具/04_泛黄明信片与插线旧黑手机.jpg' }
   ],
   prompts: [
     { title: '《白日孤岛》4 人高级虐竖版海报（2026现代海岛美术馆全玻璃连廊）', text: '2026年戛纳/威尼斯院线文艺片风格当代都市双女主高级虐向宣传海报（9:16 竖版，清冷刺眼的午后白日自然日光、低饱和高级冷灰与极简建筑几何光影，8k超清）。现代海岛美术馆风格的南屿滨海极简清水混凝土与全景超白玻璃观海长廊，窗外蔚蓝海面与2026现代海滨都市白色天际线在阳光下泛着苍白波光。四位主角严格锁脸（173cm沈清和、169cm窄V脸许知遥、179cm周南絮、168cm林见夏，绝不变胖）：前景左沈清和眼尾微红攥白色签证，前景右半步外许知遥背身捏亮屏旧手机；中后极简玻璃隔断与百叶窗光影后周南絮轻抵银色钥匙，廊道尽头林见夏怀抱黑色固态硬盘挺直脊背离去。上方晴空与建筑留白处排布深炭色手写瘦金行楷艺术大字“晚风有信”，下方极细小字“最痛的告别从不声嘶力竭，阳光很好，我们只是体面地松开了手”。' },
@@ -1450,10 +1494,28 @@ document.getElementById('addPropBtn').onclick = () => {
   saveDB(); renderTracker();
 };
 
+let wallFilter = 'all';
 function renderStudio() {
   const wg = document.getElementById('wallGrid');
   wg.innerHTML = '';
-  db.wall.forEach(w => {
+  document.querySelectorAll('#wallFilterBar .era-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.wf === wallFilter);
+    b.onclick = () => { wallFilter = b.dataset.wf; renderStudio(); };
+  });
+  const list = db.wall.filter(w => {
+    const t = w.tag || '';
+    const isSlice = t.startsWith('切片·');
+    if (wallFilter === 'all') return !isSlice;
+    if (wallFilter === 'slices') return isSlice;
+    if (wallFilter === 'sup') return t.startsWith('配角·');
+    if (wallFilter === 'scene') return t.startsWith('场景·') || t.startsWith('720°·');
+    if (wallFilter === 'broll') return t.startsWith('空镜·') || t.startsWith('道具·');
+    if (wallFilter === 'lead') return !isSlice && !t.startsWith('配角·') && !t.startsWith('场景·') && !t.startsWith('720°·') && !t.startsWith('空镜·') && !t.startsWith('道具·');
+    return true;
+  });
+  const chip = document.getElementById('wallCountChip');
+  if (chip) chip.textContent = `当前显示 ${list.length} 项 · 全库 ${db.wall.length} 项原图直连`;
+  list.forEach(w => {
     const c = document.createElement('div');
     c.className = 'wall-card';
     c.innerHTML = `<img src="${w.img}" alt="${w.title}" /><div class="w-foot"><span>${w.title}</span><span class="chip">${w.tag}</span></div>`;
