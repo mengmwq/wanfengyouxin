@@ -1,4 +1,4 @@
-"""用 10、12、15 号 Markdown 更新总控台内置数据。不会写入浏览器草稿。"""
+"""用 10、12、15 号 Markdown 和 E01 开场字幕更新总控台内置数据。不会写入浏览器草稿。"""
 from pathlib import Path
 import json
 import re
@@ -48,6 +48,8 @@ def sync():
         if not body or '｜' not in title:
             raise ValueError(f'第 {i+1} 章为空或标题格式不符')
         db['novelChapters'][i].update(title=title, body=body)
+    opening = root / '预告字幕' / '晚风有信_E01开场15秒_预排.srt'
+    db['openingSrt'] = {'name': opening.name, 'text': opening.read_text(encoding='utf-8')}
     payload = json.dumps(db, ensure_ascii=False, indent=2).replace('</', '<\\/')
     new = prefix + 'const INIT_DATA = ' + payload + data[end:]
     if new != html:
