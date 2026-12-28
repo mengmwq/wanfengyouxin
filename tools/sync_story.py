@@ -48,7 +48,7 @@ def sync():
         if not body or '｜' not in title:
             raise ValueError(f'第 {i+1} 章为空或标题格式不符')
         db['novelChapters'][i].update(title=title, body=body)
-    opening = root / '预告字幕' / '晚风有信_E01开场15秒_预排.srt'
+    opening = root / '预告字幕' / '晚风有信_E01开场60秒_预排.srt'
     db['openingSrt'] = {'name': opening.name, 'text': opening.read_text(encoding='utf-8')}
     payload = json.dumps(db, ensure_ascii=False, indent=2).replace('</', '<\\/')
     new = prefix + 'const INIT_DATA = ' + payload + data[end:]
