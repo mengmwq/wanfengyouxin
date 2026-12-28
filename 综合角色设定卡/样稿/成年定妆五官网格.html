@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><style>
+*{margin:0;box-sizing:border-box}body{background:#fdfcfb;color:#212223;overflow:hidden;width:2160px}div,header,span{position:absolute}div{overflow:hidden}img{position:absolute;max-width:none}header{display:flex;align-items:center;background:#fdfcfb;height:86px;font:39px Baskerville;top:1986px;gap:26px}b{font:29px Arial;color:#8f483b;width:34px}small{font:26px 'Heiti SC';color:#686967}span{font:27px 'Heiti SC';text-align:center}
+</style><script>
+onload=()=>{}
+</script><body><script>
+const card='../01_许知遥_28岁_白衬衫工装裤_体态更新版.png',face='../../主体参考切片/01_许知遥/02_成年定妆切片/成年_04_正面特写.jpg'
+function box(x,y,w,h,file,l,t,width){document.body.insertAdjacentHTML('beforeend',`<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img src="${file}" style="width:${width}px;left:${-l}px;top:${-t}px"></div>`)}
+function title(x,y,w,n,en,cn){document.body.insertAdjacentHTML('beforeend',`<header style="left:${x}px;top:${y}px;width:${w}px"><b>${n}</b>${en}<small>${cn}</small></header>`)}
+box(0,0,2160,1986,card,0,0,2160)
+box(1180,283,910,1140,face,20,0,951)
+title(70,1993,1500,'04','FACIAL FEATURES','成年定妆五官特写')
+let x=70
+for(const [name,w,cx,cy,z] of [['眉眼',642,490,340,1.65],['鼻型',386,484,435,2.38],['唇形',405,490,522,2.85],['下颌轮廓',545,489,522,1.45]]){
+box(x,2087,w,282,face,cx*z-w/2,cy*z-141,938*z)
+document.body.insertAdjacentHTML('beforeend',`<span style="left:${x}px;top:2395px;width:${w}px">${name}</span>`);x+=w+14}
+box(0,2450,2160,956,card,0,1984,2160)
+title(70,2459,760,'05','COSTUME & PROPS','服装与道具')
+title(850,2459,685,'06','HAIR','发型参考')
+title(1570,2459,565,'07','PROPORTIONS','身材比例')
+title(70,3135,740,'08','PROFILE','人物档案')
+box(70,2553,361,171,face,496,566,938)
+box(443,2553,361,171,'../../主体参考切片/01_许知遥/02_成年定妆切片/成年_01_正面全身.jpg',73,405,530)
+</script>
