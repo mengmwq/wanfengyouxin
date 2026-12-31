@@ -6,3 +6,14 @@
 .vscode/
 .idea/
 *.swp
+
+# 媒体素材不入库，仅保留文档
+*.mp4
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.wav
+*.m4a
+05_视频与宣发成片/
