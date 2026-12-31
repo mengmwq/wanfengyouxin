@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>
+*{margin:0}body{overflow:hidden;background:#fdfcfb;color:#212223;font:27px "Heiti SC"}div,span,img,header{position:absolute}div{overflow:hidden}span,header{transform:translateY(-50%);white-space:pre}header{display:flex;align-items:center;font:39px Baskerville;gap:26px}b{color:#8f483b;font:29px Arial;width:34px}small{font:26px 'Heiti SC';color:#686967}
+</style><body><script>
+let a='../../../定版角色卡/01_许知遥/01B_许知遥_居家便装角色卡.png',g=a,f='许知遥_居家便装微表情.png',s='许知遥_169cm_正面体态.png'
+const add=v=>document.body.insertAdjacentHTML('beforeend',v)
+function pic(file,x,y,w,h,cx,cy,z){add(`<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img src="${file}" style="left:${w/2-cx*z}px;top:${h/2-cy*z}px;width:${(file==g?3840:file==f?1672:949)*z}px"></div>`)}
+function t(x,y,v,size=27,w=0,font='Heiti SC',color='#212223'){add(`<span style="left:${x}px;top:${y}px;font:${size}px '${font}';color:${color};${w?'width:'+w+'px;text-align:center':''}">${v}</span>`)}
+function line(y,x=70,w=2020,h=2,c='#c5c4c0'){add(`<div style="top:${y}px;left:${x}px;width:${w}px;height:${h}px;background:${c}"></div>`)}
+function title(x,y,n,en,cn){add(`<header style="left:${x}px;top:${y}px"><b>0${n}</b>${en}<small>${cn}</small></header>`)}
+let m='#686967'
+t(66,94,'许知遥',98,0,'Songti SC');t(410,107,'XU ZHIYAO',53,0,'Baskerville');t(1720,69,'晚 风 有 信    /    角 色 设 定',31);t(1700,125,'CHARACTER   STUDY      /      01',26,0,'Arial','#8f483b')
+line(179,70,2020,3,'#212223')
+title(70,234,1,'FULL BODY','居家便装');title(1180,234,2,'CLOSE-UP','面部特写')
+;[585,1250,1901].forEach((c,i)=>pic(a,70+362*i,283,356,1140,c,1080,.529));pic(a,1180,283,910,1140,3050,723,.79)
+;['正面   /   FRONT','侧面   /   SIDE','背面   /   BACK'].forEach((v,i)=>t([248,610,972][i]-155,1466,v,26,310,'Heiti SC',m))
+t(1180,1466,'米白针织衫    ·    灰棕长裤    ·    线圈速写本',26,910,'Heiti SC',m)
+line(1510);title(70,1562,3,'ANGLES & EXPRESSIONS','面部角度与微表情')
+;['正脸','右侧转面','左侧转面','侧颜','防备','垂眸','浅笑','忍泪'].forEach((v,i)=>{let x=70+i*254;pic(f,x,1610,242,290,209+i%4*418,235+470*(i>>2),.624);t(x,1940,v,27,242)})
+line(1984);title(70,2036,4,'FACIAL FEATURES','五官特写')
+let x=70
+for(let [v,w,cx,cy,z] of [['眉眼',642,3025,513,1.37],['鼻型',386,3018,642,2.04],['唇形',405,3031,765,2.43],['下颌轮廓',545,3030,760,1.10]]){
+pic(g,x,2087,w,282,cx,cy,z);t(x,2410,v,27,w);x+=w+14}
+line(2450);title(70,2502,5,'COSTUME & PROPS','服装与道具');title(850,2502,6,'HAIR','发型参考');title(1570,2502,7,'PROPORTIONS','身材比例')
+;[[3140,1108,.83],[1266,1094,1.03],[604,661,.67],[700,643,1.36],[612,963,.83],[622,2012,1.02]].forEach(([cx,cy,z],i)=>pic(a,70+373*(i%2),2553+183*(i>>1),361,171,cx,cy,z))
+pic(f,850,2553,326,357,209,220,.82);pic(f,1188,2553,326,357,1463,220,.82);pic(a,1026,2922,314,424,1906,430,.535)
+pic(s,1570,2561,308,777,474,829,.469)
+line(2573,1940,2,755,m);for(let y of [2573,3328])line(y,1926,30,2,m);t(1960,2950,'169 cm',34,0,'Baskerville')
+line(3126,70,734);title(70,3178,8,'PROFILE','人物档案')
+t(70,3253,'年龄',28,0,'Heiti SC',m);t(188,3253,'28 岁',30);t(385,3253,'职业',28,0,'Heiti SC',m);t(500,3253,'工业设计师',30)
+t(70,3323,'性格',28,0,'Heiti SC',m);t(188,3323,'慢热、固执，习惯藏起心事',30)
+</script>
+
